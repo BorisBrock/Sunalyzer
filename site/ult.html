@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Universal Light Time | Sunalyzer</title>
+    <link href="lib/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-light">
+    <main class="container py-4" style="max-width: 36rem">
+        <a class="link-info" href="./">&larr; Sunalyzer</a>
+        <h1 class="h3 mt-5">Universal Light Time</h1>
+        <div class="display-2 font-monospace text-warning my-4" id="clock">--:--:--</div>
+        <p id="status" role="status"></p>
+        <p>07:00 marks the estimated morning crossing of the geometric horizon.
+            Each day runs smoothly to the next crossing, independent of daylight saving time.</p>
+        <form id="location">
+            <fieldset>
+                <legend>Reference point</legend>
+                <label for="lat">Latitude (north positive)</label>
+                <input class="form-control mb-3" id="lat" required type="number" min="-90" max="90" step="any" value="48.8566">
+                <label for="lon">Longitude (east positive)</label>
+                <input class="form-control mb-3" id="lon" required type="number" min="-180" max="180" step="any" value="2.3522">
+                <button class="btn btn-warning" type="submit">Set reference point</button>
+            </fieldset>
+        </form>
+        <p class="mt-3">The default is Paris. Bookmark this page after setting coordinates
+            to reuse the same clock on your phone. Coordinates stay in the URL fragment.</p>
+    </main>
+    <script src="js/ult.js"></script>
+    <script>
+        const form = document.getElementById("location");
+        const lat = document.getElementById("lat");
+        const lon = document.getElementById("lon");
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        if (params.has("lat") && params.has("lon")) {
+            lat.value = params.get("lat");
+            lon.value = params.get("lon");
+        }
+        let latitude = lat.valueAsNumber;
+        let longitude = lon.valueAsNumber;
+        function renderClock() {
+            const value = lightTime(Date.now(), latitude, longitude);
+            document.getElementById("clock").textContent = value || "--:--:--";
+            document.getElementById("status").textContent = value
+                ? "ULT at " + latitude + "°, " + longitude + "°"
+                : "No daily crossing available. Check the coordinates or choose a lower latitude.";
+        }
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            latitude = lat.valueAsNumber;
+            longitude = lon.valueAsNumber;
+            history.replaceState(null, "", "#lat=" + latitude + "&lon=" + longitude);
+            renderClock();
+        });
+        renderClock();
+        setInterval(renderClock, 1000);
+    </script>
+</body>
+</html>

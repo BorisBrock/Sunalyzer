@@ -26,6 +26,13 @@ Sunalyzer can easily be self hosted on a Raspberry Pi or a NAS by using Docker. 
 - High resolution historical data (1 minute resolution) is kept.
 - Very compact database: roughly 15mb of storage are required per year.
 - CSV download (manually or via API) of all relevant data.
+- Optional [Universal Light Time](site/ult.html) clock in the sidebar.
+  Choose a reference latitude and longitude to share a clock across devices.
+  The clock reads 07:00 when the center of the rising sun crosses the
+  geometric horizon. It stretches each solar morning-to-morning interval
+  to 24 displayed hours. It ignores terrain, refraction and civil time changes.
+  It does not change system time or measurement timestamps. Estimates are
+  unavailable when the required crossings do not occur.
 
 ## Supported Languages
 
