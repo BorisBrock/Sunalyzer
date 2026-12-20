@@ -64,6 +64,11 @@ function updateCurrentStats() {
     if (!gDashboardVisible) return;
     //console.log("Refreshing dashbard");
     fetchCurrentStatsJSON().then(stats => {
+        if (stats.state === "history_only") {
+            document.getElementById("sidebar_dashboard").closest("a").hidden = true;
+            if (gDashboardVisible) showViewHistory(histories.ALL);
+            return;
+        }
         //console.log(stats);
         const d = new Date();
         document.getElementById("dashboard_subtitle_time").innerHTML = d.toLocaleTimeString('de-DE');

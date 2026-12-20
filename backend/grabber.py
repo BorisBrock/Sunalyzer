@@ -237,6 +237,11 @@ def update_data(device):
     '''Updates data in the data base.'''
     global real_time_seconds_counter
 
+    # File-based devices supply dated totals, not live meter readings.
+    if hasattr(device, "import_history"):
+        device.import_history("data/db.sqlite")
+        return
+
     # Download new data from the actual PV device
     device.update()
 

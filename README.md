@@ -37,6 +37,7 @@ Sunalyzer provides integrations for the following device types (inverters/smart 
 * Fronius (Symo/Gen24)
 * Sunsynk/Deye (single-phase hybrid inverters, via WiFi/LAN dongle or RS485)
 * Dummy device (for testing purposes)
+* [Daily CSV files](doc/daily-csv.md) (history only)
 
 Contributions for the support of additional devices are welcome. Please feel free to reach out to me or submit a pull request directly.
 

@@ -9,6 +9,7 @@ time_zone: "Europe/Berlin"
 # PV data grabber configuration
 # Currently the following devices are available
 #  - Dummy: a simple dummy devices that can be used for testing
+#  - DailyCsv: historical daily kWh exports (see doc/daily-csv.md)
 #  - Fronius: supports Fronius Symo/GEN24 inverters + smar meter
 #  - Sunsynk: supports Sunsynk/Deye single-phase hybrid inverters via the
 #             WiFi/LAN data logger (Solarman V5 protocol, local, no cloud)
