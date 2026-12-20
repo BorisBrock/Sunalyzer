@@ -96,6 +96,8 @@ def get_csv():
 # Returns JSON response containing current data
 def get_json_data_current():
     '''Returns JSON response containing current data'''
+    if config.config_data['device']['type'] == 'DailyCsv':
+        return json.dumps({"state": "history_only"})
     db = Database("data/db.sqlite")
     # Current
     rows_cur = db.execute("SELECT * FROM current")
@@ -169,7 +171,7 @@ def get_json_data_statistics():
     db = Database("data/db.sqlite")
     rows_all_time = db.execute("SELECT * FROM all_time")
     total_production_kwh = rows_all_time[0][2]
-    average_production_kwhpd = total_production_kwh / num_days
+    average_production_kwhpd = total_production_kwh / max(1, num_days)
     # Best day
     rows_best_day = db.execute(
         "SELECT date, MAX(produced_b-produced_a) AS produced_kwh FROM days")
@@ -219,10 +221,10 @@ def get_json_data_history_details(table, date_search_string):
     db = Database("data/db.sqlite")
     if len(date_search_string) > 0:
         rows = db.execute(
-            f"SELECT * FROM {table} WHERE date LIKE '{date_search_string}%'")
+            f"SELECT * FROM {table} WHERE date LIKE '{date_search_string}%' ORDER BY date")
     else:
         rows = db.execute(
-            f"SELECT * FROM {table}")
+            f"SELECT * FROM {table} ORDER BY date")
     # Build results
     data = []
     for row in rows:
