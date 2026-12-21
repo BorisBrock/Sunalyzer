@@ -3,7 +3,7 @@
 # Logging configuration: normal or verbose.
 logging: verbose
 
-# Sets the local time zone.
+# IANA time zone used for data collection and dashboard totals.
 time_zone: "Europe/Berlin"
 
 # PV data grabber configuration

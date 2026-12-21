@@ -4,7 +4,6 @@ import logging
 import importlib
 import signal
 from os.path import exists
-from datetime import date, datetime
 
 # Project imports
 from config import Config
@@ -224,9 +223,9 @@ def load_device_plugin(device_name):
 def set_time_zone(tz):
     '''Sets the time zone environment variable.'''
     if tz is None:
-        logging.warn("Grabber: Warning: No time zone set")
-    else:
-        logging.info(f"Grabber: Setting tme zone to {tz}")
+        logging.warning("Grabber: No time zone set")
+    elif hasattr(time, "tzset"):
+        logging.info(f"Grabber: Setting time zone to {tz}")
         os.environ['TZ'] = tz
         time.tzset()
         logging.info(f"Grabber: Time is now {time.strftime('%X %x %Z')}")
@@ -243,10 +242,11 @@ def update_data(device):
     # Open connection to data base
     db = Database("data/db.sqlite")
 
-    # Time strings
-    year_string = date.today().strftime("%Y")
-    month_string = year_string + "-" + date.today().strftime("%m")
-    day_string = month_string + "-" + date.today().strftime("%d")
+    # Use one instant for every table, even if the write spans midnight.
+    sample_time = config.now()
+    year_string = sample_time.strftime("%Y")
+    month_string = sample_time.strftime("%Y-%m")
+    day_string = sample_time.date().isoformat()
 
     # Capture daily data
     insert_historical_values(
@@ -300,7 +300,7 @@ def update_data(device):
         config.config_data['grabber']['interval_s']
     if real_time_seconds_counter <= 0:
         # Time string
-        time_string = datetime.now().strftime("%H:%M")
+        time_string = sample_time.strftime("%H:%M")
         # Store in data base
         if logging.getLogger().level == logging.DEBUG:
             logging.debug((f"Grabber: capturing real time data({time_string}:"
@@ -384,7 +384,7 @@ def main():
     logging.debug("Grabber: Entering main loop")
     while run:
         if logging.getLogger().level == logging.DEBUG:
-            time_string = datetime.now().strftime("%H:%M")
+            time_string = config.now().strftime("%H:%M")
             logging.debug(f"Grabber: {time_string}: Updating device data")
 
         try:

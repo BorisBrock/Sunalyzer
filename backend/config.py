@@ -1,6 +1,8 @@
 import yaml
 import traceback
 import logging
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 
 class Config:
@@ -18,8 +20,15 @@ class Config:
 
     def load_settings(self, yaml_data):
         '''Copy settings from the yaml data for easier access.'''
+        zone = yaml_data.get("time_zone")
+        self.time_zone = ZoneInfo(zone) if zone else None
+
         # Logging
         self.log_level = logging.INFO
         if self.config_data['logging'] == 'verbose':
             logging.info("Verbose logging is enabled")
             self.log_level = logging.DEBUG
+
+    def now(self):
+        """Return installation time, falling back to the host clock if unset."""
+        return datetime.now(self.time_zone)
