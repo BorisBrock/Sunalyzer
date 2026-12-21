@@ -65,6 +65,12 @@ function updateCurrentStats() {
     //console.log("Refreshing dashbard");
     fetchCurrentStatsJSON().then(stats => {
         //console.log(stats);
+        if (stats.state !== "ok") {
+            document.querySelectorAll('[id^="dash_today_"]').forEach(field => {
+                field.textContent = "—";
+            });
+            return;
+        }
         const d = new Date();
         document.getElementById("dashboard_subtitle_time").innerHTML = d.toLocaleTimeString('de-DE');
 

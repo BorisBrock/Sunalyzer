@@ -1,5 +1,4 @@
 import json
-from datetime import date
 import logging
 import traceback
 from flask import Flask, request, send_from_directory, make_response
@@ -101,6 +100,8 @@ def get_json_data_current():
     rows_cur = db.execute("SELECT * FROM current")
     # All time
     rows_all = db.execute("SELECT * FROM all_time")
+    if not rows_cur or not rows_all:
+        return json.dumps({"state": "nodata"})
     produced_total = rows_all[0][2] - rows_all[0][1]
     consumed_total = rows_all[0][4] - rows_all[0][3]
     fed_in_total = rows_all[0][6] - rows_all[0][5]
@@ -115,8 +116,11 @@ def get_json_data_current():
         consumed_self_rel_alltime = 100.0
 
     # Today
-    day_string = str(date.today())
+    day_string = config.now().date().isoformat()
     rows_today = db.execute(f"SELECT * FROM days WHERE date='{day_string}'")
+    if not rows_today:
+        # The grabber may not have committed its first sample after midnight.
+        return json.dumps({"state": "nodata"})
     produced_today = rows_today[0][2] - rows_today[0][1]
     consumed_today = rows_today[0][4] - rows_today[0][3]
     fed_in_today = rows_today[0][6] - rows_today[0][5]
@@ -164,12 +168,12 @@ def get_json_data_statistics():
     '''Returns JSON response containing inverter statistics.'''
     # Date based data
     start_date = config.config_data['device']['start_date']
-    num_days = (date.today() - start_date).days
+    num_days = (config.now().date() - start_date).days
     # Averages
     db = Database("data/db.sqlite")
     rows_all_time = db.execute("SELECT * FROM all_time")
     total_production_kwh = rows_all_time[0][2]
-    average_production_kwhpd = total_production_kwh / num_days
+    average_production_kwhpd = total_production_kwh / max(1, num_days)
     # Best day
     rows_best_day = db.execute(
         "SELECT date, MAX(produced_b-produced_a) AS produced_kwh FROM days")
@@ -208,7 +212,7 @@ def get_json_data_dates():
     data = {
         "state": "ok",
         "year_min": rows[0][0],
-        "year_max": int(date.today().strftime("%Y")),
+        "year_max": config.now().year,
     }
     return json.dumps(data)
 
